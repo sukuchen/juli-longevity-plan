@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kai — Juli's Longevity Plan</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;padding-bottom:80px}
+.header{background:white;border-bottom:1px solid #e8e8e6;padding:16px 20px 0;position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.header h1{font-size:18px;font-weight:600;letter-spacing:-0.01em}
+.header-sub{font-size:12px;color:#999}
+.tab-bar-desktop{display:none;gap:2px}
+.tab-btn{padding:8px 14px;font-size:13px;font-weight:500;border:none;background:none;cursor:pointer;border-radius:8px 8px 0 0;color:#888;border-bottom:2px solid transparent;white-space:nowrap}
+.tab-btn.active{color:var(--tc);border-bottom-color:var(--tc);background:var(--tb)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e8e8e6;display:flex;z-index:100;padding:6px 0 max(6px,env(safe-area-inset-bottom))}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border:none;background:none;cursor:pointer;color:#aaa;font-size:9px;font-weight:500;letter-spacing:0.02em;text-transform:uppercase;line-height:1.2}
+.nav-btn .dot{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-btn.active{color:var(--tc)}
+.nav-btn.active .dot{background:var(--tb)}
+.panel{display:none;padding:20px 16px;max-width:900px;margin:0 auto}
+.panel.active{display:block}
+.panel-header{margin-bottom:20px}
+.panel-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.panel-title{font-size:22px;font-weight:600;letter-spacing:-0.02em;margin-bottom:3px}
+.panel-meta{font-size:13px;color:#888}
+.note{border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.6;margin-bottom:16px}
+.note strong{font-weight:600}
+.section-label{font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:6px 12px;border-radius:8px;margin:16px 0 10px}
+.grid{display:flex;flex-direction:column;gap:10px}
+.card{background:white;border-radius:14px;border:1px solid #ebebeb;padding:14px;display:flex;flex-direction:row;align-items:center;gap:14px}
+.card img{width:80px;height:80px;flex-shrink:0;object-fit:contain;object-position:center}
+.card-text{flex:1}
+.step{width:20px;height:20px;border-radius:50%;color:white;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:5px}
+.ex-name{font-size:14px;font-weight:600;margin-bottom:2px;line-height:1.3}
+.ex-duration{font-size:12px;font-weight:500;margin-bottom:3px}
+.ex-cue{font-size:12px;color:#777;line-height:1.5}
+.info-card{background:white;border-radius:14px;border:1px solid #ebebeb;padding:16px}
+.info-card h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.info-card p{font-size:13px;color:#555;line-height:1.6}
+@media(min-width:700px){
+  body{padding-bottom:0}
+  .bottom-nav{display:none}
+  .tab-bar-desktop{display:flex}
+  .header{padding:20px 32px 0}
+  .header h1{font-size:20px}
+  .panel{padding:28px 32px}
+  .panel-title{font-size:26px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .note,.section-label{grid-column:1/-1}
+  .card{flex-direction:column;text-align:center;padding:16px 12px;align-items:center}
+  .card img{width:130px;height:130px;margin-bottom:10px}
+  .card-text{flex:unset;width:100%}
+  .step{margin:0 auto 6px}
+  .info-card{grid-column:span 1}
+}
+@media(min-width:1000px){
+  .grid{grid-template-columns:repeat(4,1fr)}
+}
+#tw{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:white;border-radius:20px;padding:16px 20px;box-shadow:0 8px 40px rgba(0,0,0,0.2);z-index:200;min-width:280px;max-width:340px;width:90%;border:1px solid #e8e8e6;display:none}
+.timer-btn{background:#f5f5f3;border:1px solid #e0e0e0;border-radius:8px;padding:3px 9px;cursor:pointer;font-size:12px;margin-top:5px;color:#666;display:inline-flex;align-items:center;gap:4px;font-weight:500}
+.timer-btn:active{background:#e8e8e6}
+@media(min-width:700px){#tw{bottom:24px}.timer-btn{display:block;margin:6px auto 0}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <h1>Juli's Longevity Plan</h1>
+    <span class="header-sub">Kai · v1.0</span>
+  </div>
+  <div class="tab-bar-desktop">
+    <button class="tab-btn active" onclick="showTab('session')" style="--tc:#0d9488;--tb:#f0fdfa">Weekly Session</button>
+    <button class="tab-btn" onclick="showTab('relief')" style="--tc:#d97706;--tb:#fffbeb">Desk Relief</button>
+    <button class="tab-btn" onclick="showTab('nutrition')" style="--tc:#7c3aed;--tb:#f5f3ff">Nutrition &amp; Hydration</button>
+  </div>
+</div>
+
+<div class="panel active" id="panel-session">
+  <div class="panel-header">
+    <span class="panel-tag" style="background:#f0fdfa;color:#0f766e">Weekly session · 20 min</span>
+    <p class="panel-title">Weekly Session — Foundations</p>
+    <p class="panel-meta">Desk-tightness relief · sit-to-stand strength · balance · back-friendly core</p>
+  </div>
+  <div class="grid">
+    <div class="note" style="background:#f0fdfa;color:#0f766e"><strong>One session a week, and that's fine.</strong> The priority is movement quality, not speed — this program is about staying capable later in life, not chasing a number. If a week gets missed, just resume the next week rather than doubling up.</div>
+
+    <div class="section-label" style="background:#ccfbf1;color:#0f766e">Mobility · 5 min</div>
+    <div class="card"><img src="images/dark-female-shoulder-circles.png" alt="Shoulder Circles" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">1</div><p class="ex-name">Shoulder Circles</p><p class="ex-duration">5 slow circles each direction, each arm</p><p class="ex-cue">Stand tall, move only the shoulder — don't let the ribs or spine move with it. Targets the desk-shoulder tightness directly.</p></div></div>
+    <div class="card"><img src="images/dark-female-cat-cow.png" alt="Cat-Cow Stretch" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">2</div><p class="ex-name">Cat-Cow Stretch</p><p class="ex-duration">8 slow reps</p><p class="ex-cue">Arch and round the whole spine — the opposite of the fixed desk posture. Floor or standing, hands on thighs.</p></div></div>
+    <div class="card"><img src="images/dark-female-seated-upper-back-twist.png" alt="Seated Upper-Back Twist" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">3</div><p class="ex-name">Seated Upper-Back Twist</p><p class="ex-duration">8 each side</p><p class="ex-cue">Hands behind head or crossed over chest. Rotate from the middle of the back — hips stay facing forward.</p></div></div>
+
+    <div class="section-label" style="background:#ccfbf1;color:#0f766e">Main Work · 11 min</div>
+    <div class="card"><img src="images/dark-female-sit-to-stand-squat.png" alt="Sit-to-Stand Squat" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">4</div><p class="ex-name">Sit-to-Stand Squat</p><p class="ex-duration">3 × 8</p><p class="ex-cue">Chair-assisted. Stand up fully, lower back down with control, tap the chair lightly before rising again. The single most important exercise in the program.</p></div></div>
+    <div class="card"><img src="images/dark-female-glute-bridge.png" alt="Glute Bridge" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">5</div><p class="ex-name">Glute Bridge</p><p class="ex-duration">3 × 10</p><p class="ex-cue">Squeeze the glutes to lift the hips, pause at the top, lower with control. Builds the muscle that protects the lower back.</p></div></div>
+    <div class="card"><img src="images/dark-female-wall-push-up.png" alt="Wall Push-Up" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">6</div><p class="ex-name">Wall Push-Up</p><p class="ex-duration">3 × 8–10</p><p class="ex-cue">Body in a straight line, lower the chest toward the wall and push back. Progress to a counter once this feels easy.</p></div></div>
+    <div class="card"><img src="images/dark-female-single-leg-balance.png" alt="Single-Leg Balance" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">7</div><p class="ex-name">Single-Leg Balance</p><p class="ex-duration">3 × 20–30 sec each side</p><p class="ex-cue">Stand near a wall or counter for safety. Find stillness — this is fall-prevention training, directly.</p></div></div>
+    <div class="card"><img src="images/dark-female-dead-bug.png" alt="Dead Bug" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">8</div><p class="ex-name">Dead Bug</p><p class="ex-duration">2 × 6 each side</p><p class="ex-cue">Slow arm and leg reach. Lower back stays pressed flat throughout — stop the range the moment it wants to arch.</p></div></div>
+
+    <div class="section-label" style="background:#ccfbf1;color:#0f766e">Cool-Down · 4 min</div>
+    <div class="card"><img src="images/dark-female-childs-pose.png" alt="Child's Pose" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">9</div><p class="ex-name">Child's Pose</p><p class="ex-duration">60 sec</p><p class="ex-cue">Knees wide or together, arms extended forward. Breathe slowly, let the back and shoulders release.</p></div></div>
+    <div class="card"><img src="images/dark-female-doorway-chest-stretch.png" alt="Doorway Chest Stretch" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">10</div><p class="ex-name">Doorway Chest Stretch</p><p class="ex-duration">45 sec</p><p class="ex-cue">Forearm on the doorframe, step through gently. Counters the desk-forward-shoulder pattern.</p></div></div>
+    <div class="card"><img src="images/dark-female-figure-4-stretch.png" alt="Figure-4 Stretch" loading="lazy"><div class="card-text"><div class="step" style="background:#0d9488">11</div><p class="ex-name">Figure-4 Stretch</p><p class="ex-duration">45 sec each side</p><p class="ex-cue">Lying on your back, cross one ankle over the opposite knee, draw both legs toward the chest. Easy on the lower back.</p></div></div>
+
+    <div class="section-label" style="background:#ccfbf1;color:#0f766e">Progress markers to watch</div>
+    <div class="info-card"><h3>Sit-to-stand</h3><p>Notice whether it feels more controlled and less effortful week to week — that's the real signal, not speed.</p></div>
+    <div class="info-card"><h3>Balance</h3><p>30 sec steady with eyes open is the first target. Once that's easy, try a few seconds with eyes closed.</p></div>
+    <div class="info-card"><h3>Desk tightness</h3><p>Track whether the after-desk shoulder/neck and lower back ache eases over the coming weeks.</p></div>
+    <div class="info-card"><h3>Getting up off the floor</h3><p>Not part of the session itself — just notice, every few weeks, if it feels any easier at home.</p></div>
+    <p style="grid-column:1/-1;text-align:center;font-size:12px;color:#aaa;font-style:italic;margin-top:8px;padding:0 20px">Consistency is quieter than motivation, and it lasts longer.</p>
+  </div>
+</div>
+
+<div class="panel" id="panel-relief">
+  <div class="panel-header">
+    <span class="panel-tag" style="background:#fffbeb;color:#92400e">Optional · under 2 min</span>
+    <p class="panel-title">Desk Relief</p>
+    <p class="panel-meta">Not homework — just a small reset if a moment opens up</p>
+  </div>
+  <div class="grid">
+    <div class="note" style="background:#fffbeb;color:#92400e"><strong>Not required.</strong> The program works without these. If a heavy desk day leaves things tight, any one of these takes under 2 minutes and directly targets what's tightening up.</div>
+    <div class="card"><img src="images/dark-female-shoulder-circles.png" alt="Standing Overhead Reach" loading="lazy"><div class="card-text"><div class="step" style="background:#d97706">1</div><p class="ex-name">Standing Overhead Reach</p><p class="ex-duration">5 slow breaths</p><p class="ex-cue">Stand, reach both arms overhead, and take 5 slow breaths.</p></div></div>
+    <div class="card"><img src="images/dark-female-doorway-chest-stretch.png" alt="Doorway Chest Stretch" loading="lazy"><div class="card-text"><div class="step" style="background:#d97706">2</div><p class="ex-name">Doorway Chest Stretch</p><p class="ex-duration">30 sec</p><p class="ex-cue">Same as the cool-down version, just shorter.</p></div></div>
+    <div class="card"><img src="images/dark-female-cat-cow.png" alt="Cat-Cow Stretch" loading="lazy"><div class="card-text"><div class="step" style="background:#d97706">3</div><p class="ex-name">Cat-Cow Stretch</p><p class="ex-duration">5 reps, standing</p><p class="ex-cue">Stand and move through 5 slow reps — a quick spine reset between meetings.</p></div></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-nutrition">
+  <div class="panel-header">
+    <span class="panel-tag" style="background:#f5f3ff;color:#6d28d9">Daily habits</span>
+    <p class="panel-title">Nutrition &amp; Hydration</p>
+    <p class="panel-meta">Simple habits, not a diet plan</p>
+  </div>
+  <div class="grid">
+    <div class="note" style="background:#f5f3ff;color:#6d28d9"><strong>Not chasing a number.</strong> These support the same goal as the training — staying capable and strong later in life.</div>
+    <div class="info-card"><h3>Protein, daily</h3><p>Not just on session days. Aim for a source at most meals — eggs, chicken, fish, tofu, Greek yoghurt, beans, lentils. Matters more with age, not less.</p></div>
+    <div class="info-card"><h3>Calcium &amp; vitamin D</h3><p>Bone strength is part of the same goal as the training. Dairy, leafy greens, fortified foods, and a few minutes of sensible sun most days.</p></div>
+    <div class="info-card"><h3>Hydration</h3><p>Roughly 1.5–2 litres of water daily as a baseline. Practical marker: urine should be pale yellow, not dark.</p></div>
+    <div class="info-card"><h3>Around the weekly session</h3><p>A light meal an hour before is enough. Afterward, a source of protein within a couple of hours supports the adaptation from that one session.</p></div>
+    <div class="info-card"><h3>Eating with rhythm</h3><p>Three unhurried meals, spaced through the day, keep things predictable. Long gaps — skipping breakfast, grazing, then a big dinner — are what drive feeling overly full later.</p></div>
+    <div class="info-card"><h3>Enjoy your food</h3><p>Bak Kwa at CNY, duck rice with friends — none of it needs to be off-limits. Eating slowly enough to actually taste the meal gives the body's own fullness signal time to catch up.</p></div>
+    <div class="info-card"><h3>A simple plate</h3><p>Half vegetables, a palm of protein, a fist of carbohydrate. Enough structure without turning meals into a calculation.</p></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showTab('session')" style="--tc:#0d9488;--tb:#ccfbf1">
+    <div class="dot">🏠</div>Session
+  </button>
+  <button class="nav-btn" onclick="showTab('relief')" style="--tc:#d97706;--tb:#fef3c7">
+    <div class="dot">🔄</div>Desk Relief
+  </button>
+  <button class="nav-btn" onclick="showTab('nutrition')" style="--tc:#7c3aed;--tb:#ede9fe">
+    <div class="dot">🥗</div>Nutrition
+  </button>
+</nav>
+
+<script>
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn,.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('[onclick="showTab(\''+id+'\')"]').forEach(b=>b.classList.add('active'));
+  window.scrollTo(0,0);
+}
+</script>
+
+<div id="modal" onclick="closeModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;align-items:center;justify-content:center;padding:24px;">
+  <img id="modal-img" src="" style="max-width:100%;max-height:90vh;object-fit:contain;border-radius:8px;">
+</div>
+<script>
+document.querySelectorAll('.card img').forEach(img=>{
+  img.style.cursor='zoom-in';
+  img.addEventListener('click',function(e){
+    e.stopPropagation();
+    var m=document.getElementById('modal');
+    document.getElementById('modal-img').src=this.src;
+    m.style.display='flex';
+    document.body.style.overflow='hidden';
+  });
+});
+function closeModal(){
+  document.getElementById('modal').style.display='none';
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+</script>
+
+<div id="tw">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <span id="tn" style="font-size:12px;font-weight:600;color:#888;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:8px"></span>
+    <button id="tc" style="background:none;border:none;font-size:16px;cursor:pointer;color:#bbb;line-height:1;padding:0">✕</button>
+  </div>
+  <div id="td" style="font-size:58px;font-weight:700;letter-spacing:-2px;text-align:center;line-height:1;margin:4px 0 2px;font-variant-numeric:tabular-nums;cursor:pointer" title="Tap to edit"></div>
+  <div id="td-hint" style="text-align:center;font-size:11px;color:#ccc;margin-bottom:12px">tap to edit</div>
+  <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px">
+    <button id="tm" style="padding:8px 14px;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa;cursor:pointer;font-size:13px;font-weight:600;color:#555">−30s</button>
+    <button id="ts" style="padding:11px 28px;border:none;border-radius:12px;background:#0d9488;color:white;cursor:pointer;font-size:15px;font-weight:700;min-width:110px">▶ Start</button>
+    <button id="tp" style="padding:8px 14px;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa;cursor:pointer;font-size:13px;font-weight:600;color:#555">+30s</button>
+  </div>
+  <div style="text-align:center">
+    <button id="tr" style="padding:5px 18px;border:none;border-radius:8px;background:#f0f0ee;color:#888;cursor:pointer;font-size:12px;font-weight:500">↺ Reset</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var T={running:false,seconds:0,def:0,orig:0,interval:null,lock:null,actx:null};
+
+  function parse(txt){
+    var m;
+    m=txt.match(/(\d+)\s*[-–]\s*(\d+)\s*min/);if(m)return +m[1]*60;
+    m=txt.match(/(\d+)\s*min/);if(m)return +m[1]*60;
+    m=txt.match(/(\d+)\s*[-–]\s*(\d+)\s*sec/);if(m)return +m[1];
+    m=txt.match(/(\d+)\s*sec/);if(m)return +m[1];
+    return null;
+  }
+
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return(m<10?'0':'')+m+':'+(r<10?'0':'')+r;}
+
+  function parseInput(s){
+    s=s.trim();
+    if(/^\d+$/.test(s))return parseInt(s);
+    var m=s.match(/^(\d+):(\d{1,2})$/);if(m)return parseInt(m[1])*60+parseInt(m[2]);
+    return null;
+  }
+
+  function refresh(){
+    var d=document.getElementById('td');if(!d)return;
+    d.textContent=fmt(Math.max(0,T.seconds));
+    var hint=document.getElementById('td-hint');
+    if(hint)hint.style.display=T.running?'none':'block';
+    document.getElementById('ts').textContent=T.running?'⏸ Pause':'▶ '+(T.seconds<T.def&&T.seconds>0?'Resume':'Start');
+  }
+
+  function unlockAudio(){
+    try{
+      if(!T.actx)T.actx=new(window.AudioContext||window.webkitAudioContext)();
+      if(T.actx.state==='suspended')T.actx.resume();
+      // play a silent buffer — required to unlock audio on iOS
+      var buf=T.actx.createBuffer(1,1,22050),src=T.actx.createBufferSource();
+      src.buffer=buf;src.connect(T.actx.destination);src.start(0);
+    }catch(e){}
+  }
+
+  function beep(){
+    try{
+      var c=T.actx;
+      if(!c)return;
+      if(c.state==='suspended')c.resume();
+      [0,.35,.7].forEach(function(t){
+        var o=c.createOscillator(),g=c.createGain();
+        o.connect(g);g.connect(c.destination);
+        o.frequency.value=880;
+        g.gain.setValueAtTime(.3,c.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.25);
+        o.start(c.currentTime+t);o.stop(c.currentTime+t+.3);
+      });
+    }catch(e){}
+    if(navigator.vibrate)navigator.vibrate([200,100,200,100,200]);
+  }
+
+  function acquireLock(){
+    if('wakeLock' in navigator){
+      navigator.wakeLock.request('screen').then(function(l){T.lock=l;}).catch(function(){});
+    }
+  }
+  function releaseLock(){if(T.lock){T.lock.release();T.lock=null;}}
+
+  function startT(){
+    T.running=true;acquireLock();unlockAudio();
+    T.interval=setInterval(function(){
+      T.seconds--;
+      var d=document.getElementById('td');
+      d.textContent=fmt(Math.max(0,T.seconds));
+      if(T.seconds<=0){
+        clearInterval(T.interval);T.running=false;releaseLock();
+        beep();
+        d.style.color='#ef4444';
+        document.getElementById('ts').textContent='▶ Start';
+        var hint=document.getElementById('td-hint');if(hint)hint.style.display='block';
+      }
+    },1000);
+    refresh();
+  }
+
+  function pauseT(){clearInterval(T.interval);T.running=false;releaseLock();refresh();}
+
+  function resetT(){
+    clearInterval(T.interval);T.running=false;releaseLock();
+    T.seconds=T.orig;
+    T.def=T.orig;
+    document.getElementById('td').style.color='';
+    refresh();
+  }
+
+  // Tap display to manually enter time
+  document.getElementById('td').addEventListener('click',function(){
+    if(T.running)return;
+    var disp=this;
+    disp.style.visibility='hidden';
+    var hint=document.getElementById('td-hint');if(hint)hint.style.display='none';
+    var inp=document.createElement('input');
+    inp.type='text';
+    inp.value=fmt(T.seconds);
+    inp.style.cssText='font-size:48px;font-weight:700;letter-spacing:-2px;text-align:center;width:100%;border:none;border-bottom:2px solid #0d9488;outline:none;background:transparent;font-variant-numeric:tabular-nums;margin:4px 0 16px;display:block;color:#1a1a1a;';
+    disp.parentNode.insertBefore(inp,disp.nextSibling);
+    inp.focus();inp.select();
+    function commit(){
+      var v=parseInput(inp.value);
+      if(v&&v>0){T.seconds=v;T.def=v;T.orig=v;}
+      inp.remove();
+      disp.style.visibility='';
+      disp.style.color='';
+      refresh();
+    }
+    inp.addEventListener('blur',commit);
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();inp.blur();}
+      if(e.key==='Escape'){inp.remove();disp.style.visibility='';refresh();}
+    });
+  });
+
+  document.getElementById('tc').onclick=function(){
+    clearInterval(T.interval);T.running=false;releaseLock();
+    document.getElementById('tw').style.display='none';
+  };
+  document.getElementById('ts').onclick=function(){if(T.running)pauseT();else startT();};
+  document.getElementById('tm').onclick=function(){
+    if(!T.running){T.seconds=Math.max(5,T.seconds-30);T.def=T.seconds;document.getElementById('td').style.color='';refresh();}
+  };
+  document.getElementById('tp').onclick=function(){
+    if(!T.running){T.seconds+=30;T.def=T.seconds;document.getElementById('td').style.color='';refresh();}
+  };
+  document.getElementById('tr').onclick=resetT;
+
+  function openTimer(name,secs){
+    clearInterval(T.interval);T.running=false;
+    T.seconds=secs;T.def=secs;T.orig=secs;
+    document.getElementById('td').style.color='';
+    document.getElementById('tn').textContent=name;
+    refresh();
+    document.getElementById('tw').style.display='block';
+  }
+
+  document.querySelectorAll('.card').forEach(function(card){
+    var dur=card.querySelector('.ex-duration');
+    var nm=card.querySelector('.ex-name');
+    if(!dur||!nm)return;
+    var secs=parse(dur.textContent);
+    if(!secs)return;
+    var btn=document.createElement('button');
+    btn.className='timer-btn';
+    btn.innerHTML='⏱ '+fmt(secs);
+    btn.addEventListener('click',function(e){e.stopPropagation();openTimer(nm.textContent.trim(),secs);});
+    dur.after(btn);
+  });
+
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&T.running)acquireLock();
+  });
+})();
+</script>
+</body>
+</html>
